@@ -1,7 +1,30 @@
 # RTSPStreamer
 
-영상 파일 또는 웹캠을 선택하면 FFmpeg와 MediaMTX를 이용해 Windows에서 RTSP
-스트림으로 송출하고, 시간표에 맞춰 수위값을 DB에 INSERT하는 GUI 프로그램입니다.
+**RTSP video and time-series replay tool**
+
+`Python` · `FFmpeg` · `MediaMTX` · `PostgreSQL` · `Windows`
+
+영상 파일 또는 웹캠을 RTSP 스트림으로 송출하고 시간표 기반의 수위 데이터를 PostgreSQL에 기록하는 Windows GUI 도구입니다. 영상 분석 테스트에서 영상과 시계열 데이터의 재현을 지원합니다.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Source["Video file / Webcam"] --> FF["FFmpeg encode + relay"]
+  FF --> RTSP["MediaMTX · RTSP server"]
+  RTSP --> Client["RTSP consumer"]
+  FF --> Position["Playback progress"]
+  Table["CSV / Excel timeline"] --> Sync["Timeline synchronization"]
+  Position --> Sync
+  Sync --> PG[("PostgreSQL")]
+```
+
+
+## Engineering focus
+
+- 재생 시간과 데이터 시간표를 동기화하여 반복 테스트의 재현성을 높입니다.
+- 송출 중단과 프레임 정지를 감지하고 자동 재연결합니다.
+- 별도 로컬 RTSP 포트로 반복 재생·송출 위치 검증 테스트를 제공합니다.
 
 기본 송출 및 재생 주소:
 
